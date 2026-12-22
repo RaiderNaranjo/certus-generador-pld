@@ -15,7 +15,7 @@ function contenidoRegistro(registro) {
   return JSON.stringify(r);
 }
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
+async function crearApp({ sitio, datos, generarPDF = pd.generarPDF, persistencia = 'navegador' } = {}) {
   if (!sitio || !datos) throw new Error('Se requieren rutas de sitio y datos de prueba');
   const { validarRegistro } = await import(pathToFileURL(path.join(sitio, 'netlify/lib/intake-validacion.mjs')));
   const { paraPDF } = await import(pathToFileURL(path.join(sitio, 'netlify/lib/cuestionario-actividad.mjs')));
@@ -29,6 +29,13 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
     if (req.headers['sec-fetch-site'] === 'cross-site') return res.sendStatus(403);
     next();
   });
+  let plataforma=null, contrato=null;
+  if(persistencia==='servidor'){
+    const {crearAlmacen,montarAPI}=require('./almacen-plataforma-pruebas');
+    plataforma=await crearAlmacen(path.join(datos,'.plataforma'));
+    const modulo={exports:{}};require('node:vm').runInNewContext(await fs.readFile(path.join(sitio,'.herramientas/plataforma/contrato-j1.js'),'utf8'),{module:modulo,crypto:{randomUUID}});contrato=modulo.exports;
+    montarAPI(app,plataforma,express);
+  }
   app.use(express.json({ limit: '32kb' }));
   app.get('/', (req, res) => res.sendFile(path.join(sitio, '.herramientas/flujo/panel.html')));
   app.get('/intake/', async (req, res, next) => {
@@ -46,10 +53,10 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
   });
   app.get('/api/ficha-pruebas', (req, res) => res.json({ ficha: 'prueba-local' }));
   app.get('/diagnostico/', (req, res) => res.sendFile(path.join(sitio, '.herramientas/flujo/diagnostico.html')));
-  app.get('/plataforma/', (req,res)=>res.sendFile(path.join(sitio,'.herramientas/plataforma/index.html')));
+  app.get('/plataforma/', async(req,res,next)=>{try{let html=await fs.readFile(path.join(sitio,'.herramientas/plataforma/index.html'),'utf8');if(plataforma)html=html.replace('almacen-local-j1.js','almacen-servidor-j1.js').replace('Solo datos sintéticos','Solo datos sintéticos · guardado en servidor de desarrollo');res.type('html').send(html);}catch(e){next(e);}});
   app.get('/assets/flujo.js',(req,res)=>res.sendFile(path.join(sitio,'.herramientas/plataforma/flujo-pruebas.js')));
   app.get('/assets/plataforma/:archivo',(req,res)=>{
-    const permitidos=new Set(['almacen-local-j1.js','compartido-base.js','contrato-j1.js','aplicacion-base.js','puente-d4-j1.js']);
+    const permitidos=new Set(['almacen-local-j1.js','almacen-servidor-j1.js','compartido-base.js','contrato-j1.js','aplicacion-base.js','puente-d4-j1.js']);
     if(!permitidos.has(req.params.archivo))return res.sendStatus(404);
     res.sendFile(path.join(sitio,'.herramientas/plataforma',req.params.archivo));
   });
@@ -76,6 +83,7 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
       try {
         const anterior = JSON.parse(await fs.readFile(path.join(dir, 'registro.json'), 'utf8'));
         if (contenidoRegistro(anterior.registro) !== contenidoRegistro(registro)) return res.sendStatus(409);
+        if(plataforma){const d=JSON.parse(await fs.readFile(path.join(dir,'diagnostico.json'),'utf8'));await plataforma.registrar(id,anterior.registro,d,contrato);}
         return res.json(salida(id));
       } catch (e) { if (e.code !== 'ENOENT') throw e; }
       const recibido = new Date().toISOString();
@@ -91,6 +99,7 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
         await fs.writeFile(path.join(temporal, 'prediagnostico.pdf'), buffer, { mode: 0o600 });
         await fs.rename(temporal, dir);
       } finally { await fs.rm(temporal, { recursive: true, force: true }); }
+      if(plataforma)await plataforma.registrar(id,registro,borrador,contrato);
       res.status(201).json(salida(id));
     } catch (e) { next(e); } finally { pendientes.delete(id); }
   });
@@ -110,6 +119,6 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
 if (require.main === module) {
   const sitio = path.resolve(process.env.CERTUS_SITIO_PRUEBAS || '../certus-sitio');
   const datos = path.resolve(process.env.CERTUS_DATOS_PRUEBAS || '.datos-flujo-pruebas');
-  crearApp({ sitio, datos }).then(app => app.listen(Number(process.env.PUERTO_PRUEBAS || 4318), '127.0.0.1', () => console.log('Prueba local disponible en http://127.0.0.1:' + (process.env.PUERTO_PRUEBAS || 4318)))).catch(e => { console.error(e.message); process.exitCode = 1; });
+  crearApp({ sitio, datos, persistencia:process.env.CERTUS_PERSISTENCIA_PRUEBAS || 'navegador' }).then(app => app.listen(Number(process.env.PUERTO_PRUEBAS || 4318), '127.0.0.1', () => console.log('Prueba local disponible en http://127.0.0.1:' + (process.env.PUERTO_PRUEBAS || 4318)))).catch(e => { console.error(e.message); process.exitCode = 1; });
 }
 module.exports = { crearApp };

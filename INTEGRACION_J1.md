@@ -37,3 +37,8 @@ Observaciones de la interfaz heredada, corregidas únicamente en la copia: el cr
 Impacto: D4/D0 y ayudas KYC/BC/PEP; concordancia editorial pendiente con D3 y D5–D13. No se editaron plantillas ni se enviaron mensajes a terceros. KYC/EBR heredados no han recibido una nueva auditoría integral; esta entrega no autoriza su uso ampliado ni declara lista la operación productiva.
 
 Conclusión: confianza alta en el recorrido y persistencia sintéticos probados. Preparado para revisión de la copia integrada. Pendiente: decidir liberación y preparar integración del almacenamiento/autenticación compartidos antes de cualquier uso real. PR de sitio #21 y generador #15 permanecen borrador, sin fusión.
+
+
+## Preparación adicional de persistencia
+
+Modo optativo `CERTUS_PERSISTENCIA_PRUEBAS=servidor`: guarda intake, PDF y D4 en servidor local independiente del navegador, con revisión y bitácora. La vista privada publicada sigue usando su versión anterior. Consulte `PERSISTENCIA_SERVIDOR_J1.md` (en el sitio, `.herramientas/plataforma/`) para pruebas, ejecución y condiciones pendientes de alojamiento/acceso remoto. Sin despliegue ni cambio productivo.

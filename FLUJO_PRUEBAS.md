@@ -56,3 +56,8 @@ Confianza alta en los casos focalizados. La plataforma compartida y su autorizac
 ## Actualización: plataforma integrada J1
 
 El acceso Claude ya fue obtenido y la copia aislada de su interfaz está integrada en `/plataforma/`. `diagnosticoUrl` abre la plataforma; `d4DirectoUrl` conserva el D4 directo. El artefacto original sigue sin cambios. Consulte INTEGRACION_J1.md para alcance, pruebas y límites de persistencia.
+
+
+## Preparación adicional de persistencia
+
+Modo optativo `CERTUS_PERSISTENCIA_PRUEBAS=servidor`: guarda intake, PDF y D4 en servidor local independiente del navegador, con revisión y bitácora. La vista privada publicada sigue usando su versión anterior. Consulte `PERSISTENCIA_SERVIDOR_J1.md` (en el sitio, `.herramientas/plataforma/`) para pruebas, ejecución y condiciones pendientes de alojamiento/acceso remoto. Sin despliegue ni cambio productivo.
