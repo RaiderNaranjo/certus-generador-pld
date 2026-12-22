@@ -22,6 +22,8 @@ if (!fs.existsSync('outputs')) {
   fs.mkdirSync('outputs', { recursive: true });
 }
 
+require('./ruta-flujo-pdf')(app);
+
 // ===== HEALTH CHECK =====
 app.get('/health', (req, res) => {
   res.json({ 
