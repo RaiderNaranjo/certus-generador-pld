@@ -22,9 +22,10 @@ function precargar(registro, folio, ahora = new Date()) {
   return {
     cliente: { razon: c.La_Empresa, rfc: c.RFC, tipo: c.TipoPersona, destinatario: c.NombreRepresentanteLegal,
       cargo: '', ciudad: c.Ciudad, correo: c.Email, tel: c.TelefonoRL, domicilio: c.Domicilio,
-      fecha: ahora.toISOString().slice(0, 10), evaluador: 'Lic. José Luis Naranjo Bobadilla', folio },
+      fecha: ahora.toLocaleDateString('en-CA', {timeZone:'America/Mexico_City'}), evaluador: 'Lic. José Luis Naranjo Bobadilla', folio },
     fracs: fracciones(c), sujecion: {}, status: {}, obs,
     art55: { previo: 'nd', verificacion: 'nd' }, firmaAlfredo: false,
+    juridicoVersion:'J1-2026-12-21', contexto:{periodoInicio:'',periodoFin:'',inicioOperaciones:'',fechaAlta:'',validacion:'',soporteValidacion:''},
     origenIntake: { version: 1, folio, recibido: ahora.toISOString(), estado: 'Declaraciones pendientes de validar',
       cliente: c, perfil: pd.perfil, respuestas: pd.respuestas, cuestionarioActividad: registro.cuestionarioActividad || null, privacidad: pd.privacidad,
       advertencias: c.Tipo === 'inmobiliaria' ? ['Confirmar en sesión la recepción de recursos para desarrollo (V Bis); no se infiere del giro.'] : [] }

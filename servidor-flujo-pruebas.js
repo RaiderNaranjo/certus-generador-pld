@@ -71,7 +71,7 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
         return res.json(salida(id));
       } catch (e) { if (e.code !== 'ENOENT') throw e; }
       const recibido = new Date().toISOString();
-      const { buffer } = await generarPDF({ ...JSON.parse(registro.prediagnosticoJSON), folio: 'PRE-PRUEBA-' + id, cuestionarioActividad: paraPDF(registro.cuestionarioActividad) });
+      const { buffer } = await generarPDF({ ...JSON.parse(registro.prediagnosticoJSON), cliente:{...registro.cliente}, esPrueba:true, folio: 'PRE-PRUEBA-' + id, cuestionarioActividad: paraPDF(registro.cuestionarioActividad) });
       if (!buffer || buffer.subarray(0, 5).toString() !== '%PDF-') throw new Error('PDF inválido');
       const borrador = precargar(registro, id);
       borrador.origenIntake.declaracionesActividad = paraPDF(registro.cuestionarioActividad);

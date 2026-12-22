@@ -1,6 +1,6 @@
 # Flujo de pruebas: Intake → PDF → diagnóstico
 
-Estado: desarrollo local, sin merge ni despliegue productivo. Datos sintéticos exclusivamente.
+Estado J1: integración preparada en desarrollo; sin merge ni despliegue productivo. Datos sintéticos exclusivamente. Plataforma de Claude confirmada por Dirección; incorporación al artefacto pendiente de acceso a una copia editable.
 
 ## Preparar y abrir
 
@@ -15,7 +15,7 @@ El servidor escucha únicamente en 127.0.0.1. No llama a Make, no envía correos
 
 ## Comportamiento
 
-- Se conservan las cuatro entradas especializadas y se incorpora una entrada de selección múltiple con 20 perfiles. Incluye las 19 entradas del D4 original y XII-C.
+- Se conservan las cuatro entradas especializadas. Otras actividades ofrece 15 opciones: excluye V, V Bis, XI, XII-A y XII-B; incluye XII-C. El catálogo del D4 y la compatibilidad del contrato conservan los 20 perfiles.
 - Se mantienen las preguntas comunes y se añaden tres preguntas operativas por actividad, con Sí / Parcialmente / No / No sé. Cambiar de actividad conserva las respuestas en memoria pero envía sólo las preguntas activas.
 - El PDF conserva el cálculo preliminar existente y añade las declaraciones sectoriales en un anexo, sin asignarles puntuación automática.
 - El D4 recibe identificación, contacto, actividades y observaciones declaradas, conservando todas las respuestas originales. No se rellenan calificaciones C/P/N ni montos o habitualidad por inferencia. Los antecedentes del artículo 55 quedan pendientes.
@@ -48,6 +48,6 @@ La conexión con producción, distribución por correo y publicación del D4 en 
 
 **Observación:** el D4 de origen omitía XII-C. Se añadió captura y revisión manual de ese perfil. Las preguntas sectoriales no sustituyen la matriz ni la revisión documental.
 
-**No verificado en esta implementación:** nueva auditoría integral del marco, umbrales, multas y referencias a RCG de los motores D4/PDF heredados. Se preservaron esos cálculos; su reutilización no equivale a una nueva certificación jurídica. La salida sigue siendo orientativa y debe revisarse antes de emplearse con clientes reales.
+**Revisión J1 incorporada:** determinación por subtipos y fechas, reservas de sujeción, controles de emisión y evidencia, correcciones del PDF y eliminación de suma automática de multas. Se mantienen las cuestiones de interpretación y las determinaciones individuales descritas en INTEGRACION_J1.md. La precarga no acredita cumplimiento ni constituye dictamen.
 
-Confianza: alta en la transferencia funcional verificada con datos sintéticos; condicionada en las conclusiones normativas heredadas hasta su revisión para liberación. El riesgo principal es confundir declaraciones con evidencia, o publicar como integrado el flujo que aquí se prueba localmente.
+Confianza alta en los casos focalizados. La plataforma compartida y su autorización/almacenamiento permanecen pendientes; no presentar la integración como operativa en producción. Resultados J1: 80 pruebas existentes, 4 de paridad, 139 comprobaciones jurídicas y 41 casos HTTP con PDF real.
