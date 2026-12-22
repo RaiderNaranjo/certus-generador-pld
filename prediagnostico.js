@@ -166,7 +166,7 @@ function generarPDF(datos) {
   const uma = UMA();
   const hoy = new Date();
   const fecha = hoy.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City' });
-  const folio = 'PRE-' + hoy.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }).replace(/-/g, '') + '-' + String(cliente.RFC || 'SINRFC').toUpperCase().slice(0, 13);
+  const folio = datos.folio || 'PRE-' + hoy.toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }).replace(/-/g, '') + '-' + String(cliente.RFC || 'SINRFC').toUpperCase().slice(0, 13);
   const agenda = process.env.AGENDA_URL || '';
   const tipo = String(cliente.Tipo || '');
   const fedatario = tipo === 'notarial' || tipo === 'corredores';
@@ -275,6 +275,17 @@ function generarPDF(datos) {
     footer: (page, total) => ({ text: `Folio ${folio} · Página ${page} de ${total} · Documento orientativo`, alignment: 'center', fontSize: 7.5, color: '#7A7F8C', margin: [0, 30, 0, 0] }),
     content: [...pagina1, { text: '', pageBreak: 'after' }, ...pagina2, { text: '', pageBreak: 'after' }, ...pagina3]
   };
+
+  // Anexo operativo: declaraciones sin ponderación ni calificación jurídica automática.
+  if (Array.isArray(datos.cuestionarioActividad) && datos.cuestionarioActividad.length) {
+    dd.content.push({ text: 'Preguntas sobre su actividad', style: 'h1', pageBreak: 'before' },
+      { text: 'Respuestas declaradas por el cliente. Se revisarán en la sesión de diagnóstico y no constituyen evidencia de cumplimiento.', margin: [0, 8, 0, 14] });
+    const etiquetas = { si: 'Sí', par: 'Parcialmente', no: 'No', ns: 'No sé' };
+    for (const grupo of datos.cuestionarioActividad) {
+      dd.content.push({ text: grupo.actividad, bold: true, margin: [0, 10, 0, 6] });
+      for (const q of grupo.preguntas) dd.content.push({ text: q.texto + ' — ' + (etiquetas[q.respuesta] || 'Por confirmar'), margin: [0, 3, 0, 3] });
+    }
+  }
 
   return new Promise((resolve, reject) => {
     try {

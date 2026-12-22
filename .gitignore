@@ -4,3 +4,5 @@ node_modules/
 CRONOGRAMA_*.txt
 package-lock.json.temp/
 outputs/
+
+.datos-flujo-pruebas/
