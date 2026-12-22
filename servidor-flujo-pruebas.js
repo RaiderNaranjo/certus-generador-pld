@@ -46,6 +46,14 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
   });
   app.get('/api/ficha-pruebas', (req, res) => res.json({ ficha: 'prueba-local' }));
   app.get('/diagnostico/', (req, res) => res.sendFile(path.join(sitio, '.herramientas/flujo/diagnostico.html')));
+  app.get('/plataforma/', (req,res)=>res.sendFile(path.join(sitio,'.herramientas/plataforma/index.html')));
+  app.get('/assets/flujo.js',(req,res)=>res.sendFile(path.join(sitio,'.herramientas/plataforma/flujo-pruebas.js')));
+  app.get('/assets/plataforma/:archivo',(req,res)=>{
+    const permitidos=new Set(['almacen-local-j1.js','compartido-base.js','contrato-j1.js','aplicacion-base.js','puente-d4-j1.js']);
+    if(!permitidos.has(req.params.archivo))return res.sendStatus(404);
+    res.sendFile(path.join(sitio,'.herramientas/plataforma',req.params.archivo));
+  });
+
   app.get('/api/expedientes', async (req, res, next) => {
     try {
       const nombres = (await fs.readdir(datos)).filter(x => ID.test(x));
@@ -53,7 +61,7 @@ async function crearApp({ sitio, datos, generarPDF = pd.generarPDF } = {}) {
       res.json(lista);
     } catch (e) { next(e); }
   });
-  const salida = id => ({ ok: true, prueba: true, expediente: id, pdfUrl: `/api/flujo/${id}/pdf`, diagnosticoUrl: `/diagnostico/?expediente=${id}` });
+  const salida = id => ({ ok: true, prueba: true, expediente: id, pdfUrl: `/api/flujo/${id}/pdf`, diagnosticoUrl: `/plataforma/?expediente=${id}`, d4DirectoUrl: `/diagnostico/?expediente=${id}` });
   const pendientes = new Set();
   app.post('/api/flujo', async (req, res, next) => {
     const id = req.get('X-Certus-Prueba') || randomUUID();

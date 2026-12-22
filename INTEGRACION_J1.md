@@ -1,50 +1,39 @@
-# Integración del flujo aprobado J1 · revisión final de preparación
+# Integración J1 del intake, PDF y plataforma · 21-12-2026
 
-Fecha de corte: 21 de diciembre de 2026, América/México. Estado: ramas de desarrollo; sin merge, sin despliegue productivo. La vista privada aprobada se conserva sin edición.
+Estado: integración de desarrollo comprobada. PR en borrador; sin merge ni despliegue productivo. Se conserva el artefacto original de Claude y las dos vistas privadas anteriores.
 
-## Componentes y contrato
+## Resultado
 
-| Componente | Preparación |
-|---|---|
-| Sitio / intake | Catálogo aprobado: 15 opciones en otras actividades, con XII-C y sin V, V Bis, XI, XII-A ni XII-B. Cuatro entradas especializadas. Consentimiento real y funciones de validación/transporte Netlify conservados. |
-| Generador | Motor PDF J1 equivalente al aprobado, envoltorio Node compatible `{resultado,buffer}`. Encabezado con identidad/contacto, anexo sectorial y leyendas correctas de prueba. |
-| Precarga | `flujo-precarga.js`: identidad/contacto, originales completos, respuestas y datos sectoriales. `status` vacío, art. 55 desconocido, fecha de México, contexto de evaluación vacío y versión jurídica J1. |
-| D4 desarrollo | Copia jurídica aprobada, leída desde `GET /api/flujo/:id/diagnostico`; almacenamiento independiente por expediente. Importación conservadora y bloqueo de emisión. |
-| Plataforma Claude | Dirección confirma https://claude.ai/artifact/8VHz7NoLc6KxUbhspgD7Ky. El navegador muestra «Sign in to view this page». Sin acceso a código/copia editable todavía; NO integrada ni modificada. |
+Se obtuvo acceso al artefacto confirmado https://claude.ai/artifact/8VHz7NoLc6KxUbhspgD7Ky y se exportó su HTML mediante su control nativo, sin modificarlo ni copiar registros de clientes. La copia aislada conserva su interfaz y modelo de sujetos/diagnósticos; incorpora el D4 jurídico J1 aprobado. Su almacenamiento es local al navegador y separado: no es la base compartida de Claude ni una nueva autorización de producción.
 
-El servidor `servidor-flujo-pruebas.js` integra ambos repositorios únicamente en loopback:
+Vista privada de revisión: https://certus-plataforma-integrada-j1.singlecoast129.chatgpt.site
 
-- `POST /api/flujo`: valida y genera PDF/expediente de forma idempotente.
-- `GET /api/flujo/:id/pdf`: PDF de prueba.
-- `GET /api/flujo/:id/diagnostico`: JSON del D4 J1, exportable desde el panel y consumido por el D4 de desarrollo.
-- `GET /diagnostico/?expediente=:id`: aplicación D4; no habilitada como página pública de Netlify.
+Flujo: llenar intake de prueba → descargar PDF → abrir D4 dentro de la plataforma → guardar observaciones → volver al cliente. Se admiten importación JSON y reapertura por folio. El mismo folio conserva revisión previa; solicitudes nuevas pueden compartir cliente por RFC. Un RFC incompatible no sobrescribe el expediente. Históricos anteriores permanecen en lectura, sin recalcularlos ni sustituirlos.
 
-No se cambian `server.js`, `Procfile`, scripts de inicio, escenario Make, Netlify Blobs ni configuración de despliegue. El HTML del intake mantiene sus endpoints y constancia de consentimiento; el servidor local sustituye el transporte solo al servirlo en desarrollo. No basta fusionar estos PR para conectar la plataforma Claude.
+Catálogo aprobado: XII-C presente; V, V Bis, XI, XII-A y XII-B fuera de otras actividades. Las entradas especializadas se conservan. El intake precarga identidad, contacto, actividades, originales y declaraciones; no asigna C/P/N ni acredita cumplimiento. Artículo 55 desconocido por defecto; contexto de evaluación pendiente. No hay suma automática de multas.
 
-## Verificación efectuada
+## Arquitectura de desarrollo
 
-- 80 pruebas existentes de formulario, validación, manejador, simulación y flujo: aprobadas.
-- 4 pruebas adicionales de catálogo, consentimiento, PDF/contrato de salida y fecha/precarga: aprobadas.
-- 139 comprobaciones jurídicas sobre el D4 integrado: aprobadas, incluido control negativo de seis defectos originales.
-- 41 casos entre ambos repositorios por HTTP real: PDF real, datos básicos y complementarios, respuestas originales, actividades, bloqueo y matriz sin calificar. Nueve rutas especializadas, treinta combinaciones de otras actividades/persona y dos casos multiactividad.
-- Verificación de bytes: entradas y configuración de servicios productivos conservados. No se efectuaron llamadas a Make, envíos de correo ni publicación productiva.
+El servidor `servidor-flujo-pruebas.js` solo escucha loopback. Mantiene POST `/api/flujo` y GET `/api/flujo/:id/pdf`, `/api/flujo/:id/diagnostico`. La salida `diagnosticoUrl` abre `/plataforma/?expediente=:id`; `d4DirectoUrl` conserva el acceso directo `/diagnostico/?expediente=:id`.
 
-Los casos heredados de las cinco fracciones ya retiradas de otras actividades se prueban como compatibilidad del contrato anterior, no como opciones que siga mostrando la interfaz. Las entradas visibles actuales se comprueban además en los 41 casos.
+`.herramientas/plataforma/` contiene la interfaz exportada saneada, adaptador local de almacenamiento, contrato J1 y puente con el D4. El SDK de desarrollo impide acceso a Make/MCP. Las actividades generales no obtienen una metodología EBR ni plantillas ficticias: quedan pendientes de su desarrollo sectorial.
 
-## Revisión jurídica e impacto documental
+No se cambian server.js, Procfile, scripts productivos, configuración Netlify ni Make. La vista privada usa datos sintéticos y persistencia de navegador; la activación de autenticación/base compartida y transporte productivo queda pendiente de un cambio de liberación expresamente autorizado.
 
-Se conserva la versión J1 revisada: sujeción por hecho/fecha, recomendaciones separadas de infracciones, periodos transitorios y anuales, reserva penal, documentos de BC y art. 55 con antecedentes pendientes. No hay suma económica de multas. Las respuestas siguen siendo declaraciones.
+## Verificación
 
-Doble filtro: congruencia del contrato y de las salidas con J1; pruebas de regresión contra los casos jurídicos y fuentes oficiales de la revisión del 21-12-2026. Esta integración no incorpora criterios jurídicos nuevos. Reservas: remisión de 53-III, requisitos individuales de 55, atribuciones/localidad notarial, medidas FT concretas y regímenes históricos. No se afirman hechos de clientes reales.
+- 84 pruebas de formulario/validación/transporte/flujo/paridad aprobadas.
+- 139 comprobaciones jurídicas J1 aprobadas, con control negativo de seis defectos originales.
+- 41 casos HTTP entre ambos repositorios aprobados: PDF real, precarga y carga de plataforma. Incluyen rutas especializadas, otras actividades/persona y multiactividad.
+- 35 comprobaciones nuevas de plataforma aprobadas: contrato, 20 perfiles, duplicados, separación, persistencia, históricos, rechazo de identificadores incompatibles y ausencia de MCP.
+- Navegador: intake sintético XIII + XVI, PDF de cuatro páginas descargado, D4 incrustado con precarga, observación guardada y conservada tras recargar; diagnóstico visible en el cliente.
 
-Ficha de impacto para revisión editorial: D4/D0; por concordancia D3, D5–D13 en registro, manual, EBR, KYC/BC, PEP, avisos, conservación, capacitación y auditoría. No se editaron plantillas ni se enviaron comunicaciones a terceros.
+## Doble filtro jurídico e impacto documental
 
-## Pendientes concretos de la plataforma
+Verificados: congruencia del contrato/salidas con J1, conservación de declaraciones, sujeción por hecho/fecha y bloqueo de emisión sin revisión. Se conserva la revisión jurídica del 21-12-2026, sus reservas y pruebas. No se atribuye valor probatorio a declaraciones ni se afirman hechos de clientes reales.
 
-1. Acceder al artefacto confirmado y obtener su código o una copia editable de desarrollo, conservando la publicación actual.
-2. Identificar el modelo real de clientes, solicitudes, D4/D0 y persistencia. Adaptar el JSON existente al modelo comprobado; no inventar nombres de campos ni rutas de la plataforma.
-3. Incorporar a esa copia el importador y las reglas J1. Comprobar permisos, separación de clientes, duplicados, persistencia y conservación de observaciones/calificaciones previas.
-4. Probar el recorrido de extremo a extremo dentro de esa plataforma. Revisar acceso y almacenamiento de datos reales antes de cualquier activación compartida.
-5. Presentar resultado final para decisión de liberación. No hacer merge ni desplegar por esta preparación.
+Observaciones de la interfaz heredada, corregidas únicamente en la copia: el criterio de participación de BC exige derechos de voto sobre más del 25%, no 25% o más; se explicita que no sustituye los demás supuestos. Se elimina la afirmación absoluta de inexistencia de lista oficial PEP y se exige verificar mecanismo/calendario aplicable. Fuente BC: LFPIORPI art. 3-III, texto oficial Cámara de Diputados, última reforma 16-07-2025; verificación 21-12-2026: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPIORPI.pdf . La disponibilidad operativa de una lista PEP no se presenta como verificada.
 
-**Conclusión:** preparación y revisión de repositorios comprobadas; integración en el artefacto pendiente de acceso. Confianza alta en la parte probada; no se declara completado el flujo productivo o la integración de la plataforma. Los PR permanecen borrador y no deben fusionarse por separado como si la cadena ya estuviera habilitada.
+Impacto: D4/D0 y ayudas KYC/BC/PEP; concordancia editorial pendiente con D3 y D5–D13. No se editaron plantillas ni se enviaron mensajes a terceros. KYC/EBR heredados no han recibido una nueva auditoría integral; esta entrega no autoriza su uso ampliado ni declara lista la operación productiva.
+
+Conclusión: confianza alta en el recorrido y persistencia sintéticos probados. Preparado para revisión de la copia integrada. Pendiente: decidir liberación y preparar integración del almacenamiento/autenticación compartidos antes de cualquier uso real. PR de sitio #21 y generador #15 permanecen borrador, sin fusión.

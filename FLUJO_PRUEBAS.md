@@ -51,3 +51,8 @@ La conexión con producción, distribución por correo y publicación del D4 en 
 **Revisión J1 incorporada:** determinación por subtipos y fechas, reservas de sujeción, controles de emisión y evidencia, correcciones del PDF y eliminación de suma automática de multas. Se mantienen las cuestiones de interpretación y las determinaciones individuales descritas en INTEGRACION_J1.md. La precarga no acredita cumplimiento ni constituye dictamen.
 
 Confianza alta en los casos focalizados. La plataforma compartida y su autorización/almacenamiento permanecen pendientes; no presentar la integración como operativa en producción. Resultados J1: 80 pruebas existentes, 4 de paridad, 139 comprobaciones jurídicas y 41 casos HTTP con PDF real.
+
+
+## Actualización: plataforma integrada J1
+
+El acceso Claude ya fue obtenido y la copia aislada de su interfaz está integrada en `/plataforma/`. `diagnosticoUrl` abre la plataforma; `d4DirectoUrl` conserva el D4 directo. El artefacto original sigue sin cambios. Consulte INTEGRACION_J1.md para alcance, pruebas y límites de persistencia.
